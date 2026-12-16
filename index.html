@@ -40,7 +40,7 @@ footer{display:flex;justify-content:space-between;gap:18px;padding:13px 0;margin
   --card-width:clamp(122px,43vw,164px);--card-height:clamp(147px,48vw,186px);
   height:calc(var(--card-height) + 38px);position:relative;isolation:isolate;
   margin:6px -11px 0;overflow:hidden;perspective:740px;
-  border-radius:17px;touch-action:pan-y;user-select:none;
+  border-radius:17px;touch-action:pan-y pinch-zoom;user-select:none;
   background:radial-gradient(ellipse at 50% 79%,#3e57322b,transparent 58%),
     radial-gradient(circle,#58714d30 1px,transparent 1.4px) 0 0/8px 8px,
     linear-gradient(150deg,#f2f2e5,#e7edda);
@@ -476,7 +476,8 @@ function draw() {
   const item = remaining[Math.floor(Math.random() * remaining.length)];
   seen.add(item.id);
   const index = available.indexOf(item);
-  if (shelf && shelf.items.length === available.length && available.every((item,i) => item === shelf.items[i])) {
+  if (!byId("result").hidden && shelf && shelf.items.length === available.length &&
+      available.every((item,i) => item === shelf.items[i])) {
     selectCard(index);
     return;
   }
@@ -523,15 +524,17 @@ function mountShelf(items, index) {
   });
   shelf = {
     items,cards,ticks,viewport,ruler,caption:result.querySelector(".result-caption"),
-    positionLabel:result.querySelector(".result-position"),position:index,target:index,
+    positionLabel:result.querySelector(".result-position"),
+    position:multiple && !reducedMotion.matches ? index-.42 : index,target:index,
     active:-1,frame:0,time:0,gesture:null,blockClicksUntil:0
   };
   display("result",false);
   updateCaption(index,0);
   paintShelf();
   byId("screen-scroll").scrollTop = 0;
-  focusCard(false);
+  focusCard();
   connectShelf();
+  moveShelf();
 }
 function focusCard(preventScroll = true) {
   shelf?.cards[shelf.active]?.focus({preventScroll});
@@ -677,7 +680,9 @@ function connectShelf() {
   };
   viewport.onpointerup = endDrag;
   viewport.onpointercancel = endDrag;
-  viewport.onlostpointercapture = endDrag;
+  viewport.onlostpointercapture = (event)=>{
+    if (event.target === viewport) endDrag(event);
+  };
   viewport.onpointerleave = (event)=>{
     if (!shelf.gesture?.dragging) endDrag(event);
   };
