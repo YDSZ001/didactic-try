@@ -23,11 +23,105 @@ footer{display:flex;justify-content:space-between;gap:18px;padding:13px 0;margin
 @keyframes reveal{from{transform:translateY(7px) rotate(-1deg);opacity:.3}to{transform:none;opacity:1}}
 .tile-link{width:100%;text-align:left;color:var(--ink)}.tile-link:hover,.tile-link:focus-visible{background:#f0f3e7;border-color:#99ad8d}.tile-link:active{background:#e7eddb}.tile-copy{flex:1;min-width:0;overflow-wrap:anywhere}.tile-chevron{flex:none;color:#50684c;font-size:21px;line-height:1}.tile-link .tile-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.tile-note{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:6px}.share-detail{margin-top:8px}.share-title{overflow-wrap:anywhere}.share-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}.share-meta div{padding:10px 12px;background:#eef1e6;border-radius:11px;overflow-wrap:anywhere}.share-meta dt{font-size:12px;color:var(--muted);margin:0 0 3px}.share-meta dd{margin:0;font-size:15px;font-weight:700}.share-note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin-bottom:0}.share-photo{display:block;width:100%;max-height:440px;object-fit:contain;background:#eef1e6;border-radius:14px;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+/* The phone fills the viewport. The desktop keeps the original phone preview. */
+.shell{position:relative;isolation:isolate}
+@media(max-width:767px){
+  .shell{width:100%;height:100%;height:100dvh;transform:none;box-shadow:none;
+    --nav-height:calc(62px + env(safe-area-inset-bottom,0px))}
+  .bar{padding-top:env(safe-area-inset-top,0px)}
+  .nav{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+}
+.shell[data-stage="result"] .hero,.shell[data-stage="detail"] .hero{display:none}
+#result .back{min-height:44px;margin:-8px 0 2px}
+.result-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.result-heading .kicker{margin:0}
+.result-position{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.shelf{
+  --card-width:clamp(122px,43vw,164px);--card-height:clamp(147px,48vw,186px);
+  height:calc(var(--card-height) + 38px);position:relative;isolation:isolate;
+  margin:6px -11px 0;overflow:hidden;perspective:740px;
+  border-radius:17px;touch-action:pan-y;user-select:none;
+  background:radial-gradient(ellipse at 50% 79%,#3e57322b,transparent 58%),
+    radial-gradient(circle,#58714d30 1px,transparent 1.4px) 0 0/8px 8px,
+    linear-gradient(150deg,#f2f2e5,#e7edda);
+}
+.shelf-shadow{position:absolute;inset:auto 10% 9%;height:14%;pointer-events:none;
+  background:radial-gradient(ellipse,#293e3660,transparent 66%)}
+.shelf-stage{position:absolute;left:50%;top:48%;width:0;height:0;transform-style:preserve-3d}
+.activity-card{
+  position:absolute;left:calc(var(--card-width) / -2);top:calc(var(--card-height) / -2);
+  width:var(--card-width);height:var(--card-height);padding:0;border:0;border-radius:12px;
+  background:#203f32;color:#f8f6e8;transform-style:preserve-3d;
+  -webkit-tap-highlight-color:transparent;cursor:pointer;
+}
+.card-front,.card-edge{
+  position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;pointer-events:none;
+}
+.card-front{
+  display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:13px;
+  background:radial-gradient(circle at 80% 21%,#fff8d329 0 24%,transparent 24.5%),
+    radial-gradient(circle at 81% 22%,transparent 0 30%,#fff8d34a 30.5% 31%,transparent 31.5%),
+    linear-gradient(150deg,var(--card-ink),#1a352c);
+  border:1px solid #ffffff36;box-shadow:0 16px 30px -17px #172c28;
+}
+.card-edge{
+  inset:0 auto 0 calc(50% - 16px);width:32px;border:1px solid #ecf0da40;
+  transform:rotateY(90deg) translateZ(calc(var(--card-width) / 2));
+  display:grid;place-items:center;background:var(--card-ink);color:#f4f2db;
+  font-size:12px;writing-mode:vertical-rl;letter-spacing:.13em;
+}
+.activity-card::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:#10271c;opacity:var(--shade);pointer-events:none}
+.card-symbol{align-self:flex-end;font-size:32px;line-height:1;color:#ebf2ac}
+.card-name{font-size:clamp(16px,4.6vw,20px);letter-spacing:-.04em;line-height:1.24;overflow-wrap:anywhere}
+.card-label{font-size:11px;font-weight:700;letter-spacing:.12em}
+.card-time{display:block;margin-top:6px;color:#e6edbe;font-size:11px}
+.shelf-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin:3px 0 6px}
+.shelf-arrow{height:44px;width:44px;border:1px solid var(--edge);border-radius:50%;background:var(--white);color:var(--green);font-size:21px}
+.shelf-ruler{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative}
+.shelf-ruler::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #97a98b;pointer-events:none}
+.shelf-ruler::after{content:"";position:absolute;top:50%;left:var(--ruler-position,50%);width:10px;height:10px;
+  border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--white);
+  transform:translate(-50%,-50%);transition:left .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.shelf-ruler button{height:44px;min-width:0;padding:0;border:0;background:transparent;position:relative}
+.shelf-ruler button::before{content:"";position:absolute;left:50%;top:50%;height:8px;border-left:1px solid #789071;transform:translate(-50%,-50%);pointer-events:none}
+.result-caption{min-height:87px;overflow:hidden;margin:0 0 10px}
+.result-caption h3{margin:0 0 3px;font-size:22px;line-height:1.25;letter-spacing:-.045em;overflow-wrap:anywhere}
+.result-caption p{margin:0!important;font-size:13px}
+.result-caption.is-changing > div{animation:caption-slide .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes caption-slide{
+  from{transform:translateY(var(--caption-offset,18px));clip-path:inset(0 0 100% 0)}
+  to{transform:none;clip-path:inset(0)}
+}
+.result-help{margin:0 0 5px;text-align:center;font-size:11px;color:var(--muted)}
+.result-caption .times-breakdown{margin:7px 0 0}
+.result-caption .times-breakdown span{background:#edf1e5}
+.shell:not([data-page="draw"]) #detail{display:none}
+#detail{
+  position:absolute;z-index:3;inset:0 0 var(--nav-height);overflow:auto;overscroll-behavior:contain;
+  background:var(--white);padding:calc(16px + env(safe-area-inset-top,0px)) 20px 24px;
+  border-bottom:1px solid var(--edge);
+}
+#detail .back{min-height:44px;margin:0 0 9px}
+#detail h2{font-size:clamp(27px,8vw,35px);line-height:1.15;letter-spacing:-.055em;margin:5px 0 10px;overflow-wrap:anywhere}
+.sheet-art{
+  display:grid;place-items:center;height:clamp(100px,32vw,134px);margin:0 0 16px;
+  color:#ebf2ac;background:radial-gradient(circle at 52% 46%,#ffffff30,transparent 46%),var(--card-ink);
+  border-radius:15px;font-size:58px;
+}
+.sheet-art::before{content:attr(data-symbol)}
+#detail.is-opening .sheet-art{animation:sheet-ink .6s .12s cubic-bezier(.18,.65,.32,1) both}
+@keyframes sheet-ink{
+  from{clip-path:polygon(43% 53%,46% 47%,48% 52%,42% 57%,41% 57%,41% 52%,42% 50%,43% 51%)}
+  to{clip-path:polygon(0 0,23% 0,72% 0,100% 0,100% 100%,72% 100%,23% 100%,0 100%)}
+}
+@media(prefers-reduced-motion:reduce){.shelf-ruler::after{transition:none}}
 </style>
 </head>
 <body>
 <div class="preview-stage" id="preview-stage">
-<div class="shell" id="screen">
+<div class="shell" id="screen" data-page="draw" data-stage="setup">
 <div class="screen-scroll" id="screen-scroll">
 <header><div class="bar">
   <div class="brand"><span class="mark" aria-hidden="true">↗</span>今天去哪里</div>
@@ -64,10 +158,9 @@ footer{display:flex;justify-content:space-between;gap:18px;padding:13px 0;margin
         </div>
         <section id="result" hidden>
           <button class="plain back" type="button" data-action="setup">‹ 调整条件</button>
-          <div id="result-content" aria-live="polite"></div>
+          <div id="result-content"></div>
         </section>
-        <section id="detail" hidden></section>
-      </section>
+        </section>
     </div>
     <section class="section" aria-labelledby="community-heading">
       <div class="section-head"><h2 id="community-heading">社区活动分享</h2><button class="plain" type="button" data-page="community">去社区 ↗</button></div>
@@ -93,6 +186,7 @@ footer{display:flex;justify-content:space-between;gap:18px;padding:13px 0;margin
 </main>
 <footer><span>今天去哪里 · 交互原型</span><span>地点、用时、路线和社区内容为演示数据</span></footer>
 </div>
+<section id="detail" aria-label="活动详情" hidden></section>
 <nav class="nav" aria-label="主导航">
   <button type="button" data-page="draw" aria-current="page"><span class="nav-icon" aria-hidden="true">✦</span>抽一签</button>
   <button type="button" data-page="community"><span class="nav-icon" aria-hidden="true">◉</span>社区</button>
@@ -276,6 +370,15 @@ let geoVersion = 0;
 let recordPhoto = "";
 let currentPage = "draw";
 let entryReturn = null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const cardColors = {
+  short:["#486646","#356254","#596b3d"],
+  near:["#526342","#466857","#785443"],
+  day:["#57613d","#385a53","#69613b"],
+  trip:["#405b5b","#646141","#3d5f49"]
+};
+let shelf = null;
+let sheetAnimation = null;
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[char]);
 const minutesLabel = (number) => number >= 1440 ? Math.round(number / 1440) + " 天" : number + " 分钟";
 const durationUnits = {
@@ -292,9 +395,12 @@ const sum = (values) => values.reduce((total, value) => total + value, 0);
 const safePhoto = (value) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value || "") ? value : "";
 function options(select, choices) { select.replaceChildren(...choices.map(([value,label]) => new Option(label,value))); }
 function display(stage, focus = true) {
+  byId("screen").dataset.stage = stage;
   ["setup","form-footer","result","detail"].forEach((id) => {
-    byId(id).hidden = id !== stage && !(stage === "setup" && id === "form-footer");
+    const behindSheet = stage === "detail" && id === "result";
+    byId(id).hidden = id !== stage && !behindSheet && !(stage === "setup" && id === "form-footer");
   });
+  byId("screen-scroll").inert = stage === "detail" && currentPage === "draw";
   byId("where").hidden = stage !== "setup" || group === "short";
   if (focus) {
     const target = stage === "setup" ? byId("setup-heading") : byId(stage).querySelector("[tabindex='-1']");
@@ -306,6 +412,7 @@ function pickGroup(next) {
   group = next;
   seen.clear();
   current = null;
+  disposeShelf();
   byId("geo").disabled = false;
   byId("geo-status").textContent = "";
   all("[data-time]").forEach((button) => button.setAttribute("aria-pressed",button.dataset.time === group));
@@ -336,51 +443,304 @@ function pool() {
   return activities.filter((item) => item.group === group && (!item.starts || item.starts.includes(origin)) &&
     (!item.travel || item.travel.includes(mode)) && estimated(item).total <= cap);
 }
+function cardColor(index) {
+  const colors = cardColors[group];
+  return colors[index % colors.length];
+}
+function wrapIndex(index, length) {
+  return ((index % length) + length) % length;
+}
+function relativeIndex(offset, length) {
+  return wrapIndex(offset + length / 2, length) - length / 2;
+}
+function disposeShelf() {
+  if (shelf) cancelAnimationFrame(shelf.frame);
+  shelf = null;
+}
 function draw() {
   geoVersion++;
   byId("geo").disabled = false;
   const available = pool();
-  const result = byId("result-content");
   if (!available.length) {
+    disposeShelf();
     current = null;
-    result.innerHTML = '<p class="kicker">抽签</p><h2 tabindex="-1">目前没有合适的活动</h2><p class="muted">换个起点或时长，也可以直接抽一个轻任务。</p><button class="primary wide" data-action="short">抽个轻任务</button>';
+    byId("result-content").innerHTML = '<p class="kicker">抽签</p><h2 tabindex="-1">目前没有合适的活动</h2><p class="muted">换个起点或时长，也可以直接抽一个轻任务。</p><button class="primary wide" data-action="short">抽个轻任务</button>';
     display("result");
     return;
   }
-  let remaining = available.filter((item) => !seen.has(item.id));
+  let remaining = available.filter((item) => !seen.has(item.id) && item !== current);
   if (!remaining.length) {
     seen.clear();
-    remaining = available.length > 1 ? available.filter((item) => item.id !== current?.id) : available;
+    remaining = available.length > 1 ? available.filter((item) => item !== current) : available;
   }
-  current = remaining[Math.floor(Math.random() * remaining.length)];
-  seen.add(current.id);
-  const item = current;
-  const {parts,total} = estimated(item);
-  const breakdown = item.place ? (item.days ? ["单程约 " + parts[0] + " 分钟",item.days.length + " 天行程卡"] : ["去程 " + parts[0] + " 分钟","活动 " + parts[1] + " 分钟","返程 " + parts[2] + " 分钟","缓冲 " + parts[3] + " 分钟"]) : [];
-  result.innerHTML = '<p class="kicker">结果签</p><h2 tabindex="-1">今天就去……</h2><article class="ticket"><div class="ticket-top"><span>' + groups[group].label + '</span><span>预计 ' + minutesLabel(total) + '</span></div><h3>' + escape(item.title) + '</h3><p class="muted">'+ escape(item.copy) + '</p>' + (breakdown.length ? '<div class="times-breakdown">' + breakdown.map((text) => '<span>'+text+'</span>').join("") + '</div>' : '') + '</article><div class="action-row"><button class="secondary" data-action="redraw">再抽一次</button><button class="primary" data-action="detail">就去这个 ↗</button></div>';
+  const item = remaining[Math.floor(Math.random() * remaining.length)];
+  seen.add(item.id);
+  const index = available.indexOf(item);
+  if (shelf && shelf.items.length === available.length && available.every((item,i) => item === shelf.items[i])) {
+    selectCard(index);
+    return;
+  }
+  mountShelf(available,index);
+}
+function mountShelf(items, index) {
+  disposeShelf();
+  const result = byId("result-content");
+  const multiple = items.length > 1;
+  result.innerHTML = `
+    <div class="result-heading"><p class="kicker">抽签结果</p><span class="result-position"></span></div>
+    <div class="shelf" role="group" aria-label="候选活动签">
+      <div class="shelf-shadow" aria-hidden="true"></div><div class="shelf-stage"></div>
+    </div>
+    <div class="shelf-nav"${multiple ? "" : " hidden"}>
+      <button class="shelf-arrow" type="button" data-step="-1" aria-label="上一签">‹</button>
+      <div class="shelf-ruler" role="group" aria-label="选择活动签"></div>
+      <button class="shelf-arrow" type="button" data-step="1" aria-label="下一签">›</button>
+    </div>
+    <p class="result-help"${multiple ? "" : " hidden"}>左右滑动选签，点开中间的活动签</p>
+    <div class="result-caption" aria-live="polite"><div></div></div>
+    <div class="action-row"><button class="secondary" data-action="redraw">再抽一次</button>
+      <button class="primary" data-action="detail">就去这个 ↗</button></div>`;
+  const viewport = result.querySelector(".shelf");
+  const stage = viewport.querySelector(".shelf-stage");
+  const ruler = result.querySelector(".shelf-ruler");
+  const cards = [];
+  const ticks = [];
+  items.forEach((item,i) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "activity-card";
+    card.dataset.index = i;
+    card.style.setProperty("--card-ink",cardColor(i));
+    card.innerHTML = '<span class="card-edge" aria-hidden="true">'+groups[group].label+'</span><span class="card-front" aria-hidden="true"><span class="card-label">'+groups[group].label+'</span><span class="card-symbol">'+groups[group].icon+'</span><span><strong class="card-name">'+escape(item.title)+'</strong><span class="card-time">预计 '+minutesLabel(estimated(item).total)+'</span></span></span>';
+    stage.append(card);
+    cards.push(card);
+    const tick = document.createElement("button");
+    tick.type = "button";
+    tick.dataset.index = i;
+    tick.setAttribute("aria-label","第 "+(i+1)+" 签："+item.title);
+    ruler.append(tick);
+    ticks.push(tick);
+  });
+  shelf = {
+    items,cards,ticks,viewport,ruler,caption:result.querySelector(".result-caption"),
+    positionLabel:result.querySelector(".result-position"),position:index,target:index,
+    active:-1,frame:0,time:0,gesture:null,blockClicksUntil:0
+  };
   display("result",false);
-  result.querySelector("h3").setAttribute("tabindex","-1");
-  result.querySelector("h3").focus();
+  updateCaption(index,0);
+  paintShelf();
+  byId("screen-scroll").scrollTop = 0;
+  focusCard(false);
+  connectShelf();
+}
+function focusCard(preventScroll = true) {
+  shelf?.cards[shelf.active]?.focus({preventScroll});
+}
+function updateCaption(index,direction) {
+  shelf.active = index;
+  current = shelf.items[index];
+  const {parts,total} = estimated(current);
+  const breakdown = current.place ? (current.days ? ["单程约 " + parts[0] + " 分钟"] :
+    ["去程 " + parts[0] + " 分钟","活动 " + parts[1] + " 分钟","返程 " + parts[2] + " 分钟","缓冲 " + parts[3] + " 分钟"]) : [];
+  const caption = shelf.caption;
+  caption.classList.remove("is-changing");
+  const content = document.createElement("div");
+  content.innerHTML = '<h3>'+escape(current.title)+'</h3><p class="muted">'+escape(current.copy)+'</p>'+
+    (breakdown.length ? '<div class="times-breakdown">'+breakdown.map((text)=>'<span>'+text+'</span>').join("")+'</div>' : "");
+  caption.replaceChildren(content);
+  caption.style.setProperty("--caption-offset",direction < 0 ? "-18px" : "18px");
+  if (direction) caption.classList.add("is-changing");
+  shelf.positionLabel.textContent = (index+1)+" / "+shelf.items.length;
+  shelf.ruler.style.setProperty("--ruler-position",((index+.5)/shelf.items.length*100)+"%");
+  shelf.cards.forEach((card,i)=>{
+    card.tabIndex = i === index ? 0 : -1;
+    card.setAttribute("aria-label",(i === index ? "打开活动："+shelf.items[i].title : "选中活动："+shelf.items[i].title) +
+      "，预计 "+minutesLabel(estimated(shelf.items[i]).total));
+    shelf.ticks[i].setAttribute("aria-current",i === index ? "true" : "false");
+  });
+}
+function paintShelf() {
+  const {cards,position,viewport} = shelf;
+  const spacing = viewport.clientWidth * .31;
+  cards.forEach((card,i)=>{
+    const distance = relativeIndex(i-position,cards.length);
+    const depth = Math.abs(distance);
+    const direction = Math.sign(distance);
+    const x = direction * spacing * Math.log1p(depth * 1.5);
+    const y = Math.min(depth,3) * 10;
+    const z = -Math.min(depth,4) * 92;
+    const angle = -direction * Math.min(depth * 79,79);
+    card.style.visibility = depth > 3.7 ? "hidden" : "visible";
+    card.style.zIndex = Math.round(100-depth*20);
+    card.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${angle}deg)`;
+    card.style.setProperty("--shade",Math.min(depth * .14,.55));
+  });
+}
+function settleShelf() {
+  cancelAnimationFrame(shelf.frame);
+  shelf.frame = 0;
+  shelf.position = shelf.target = wrapIndex(Math.round(shelf.target),shelf.items.length);
+  const heldCard = shelf.cards.includes(document.activeElement);
+  if (shelf.active !== shelf.position) updateCaption(shelf.position,0);
+  paintShelf();
+  if (heldCard) focusCard();
+}
+function moveShelf() {
+  if (shelf.frame) return;
+  if (reducedMotion.matches && !shelf.gesture?.dragging) {
+    settleShelf();
+    return;
+  }
+  shelf.time = 0;
+  const step = (now) => {
+    const delta = shelf.target - shelf.position;
+    const dt = shelf.time ? Math.min((now-shelf.time)/1000,.032) : .016;
+    shelf.time = now;
+    shelf.frame = 0;
+    const dragging = shelf.gesture?.dragging;
+    if (Math.abs(delta) < .006 && !dragging) {
+      settleShelf();
+      return;
+    }
+    const rate = dragging ? 22 : 13;
+    shelf.position += reducedMotion.matches ? delta : delta*(1-Math.exp(-rate * dt));
+    const index = wrapIndex(Math.round(shelf.position),shelf.items.length);
+    if (!dragging && shelf.active !== index) {
+      const heldCard = shelf.cards.includes(document.activeElement);
+      updateCaption(index,Math.sign(delta));
+      if (heldCard) focusCard();
+    }
+    paintShelf();
+    if (Math.abs(delta) >= .006) shelf.frame = requestAnimationFrame(step);
+  };
+  shelf.frame = requestAnimationFrame(step);
+}
+function selectCard(index) {
+  const anchor = Math.round(shelf.position);
+  const difference = relativeIndex(index-wrapIndex(anchor,shelf.items.length),shelf.items.length);
+  shelf.target = anchor+difference;
+  moveShelf();
+}
+function connectShelf() {
+  const {viewport} = shelf;
+  const result = byId("result-content");
+  result.onclick = (event)=>{
+    const button = event.target.closest("button");
+    if (!button || !shelf) return;
+    if (button.dataset.step) {
+      shelf.target = Math.round(shelf.target)+Number(button.dataset.step);
+      moveShelf();
+      return;
+    }
+    if (button.dataset.index === undefined || performance.now() < shelf.blockClicksUntil) return;
+    const index = Number(button.dataset.index);
+    if (viewport.contains(button) && index === shelf.active &&
+        index === wrapIndex(Math.round(shelf.target),shelf.items.length)) openDetail();
+    else selectCard(index);
+  };
+  viewport.onkeydown = (event)=>{
+    if (!["ArrowLeft","ArrowRight"].includes(event.key) || shelf.items.length < 2) return;
+    event.preventDefault();
+    shelf.target = Math.round(shelf.target)+(event.key === "ArrowLeft" ? -1 : 1);
+    moveShelf();
+  };
+  viewport.onpointerdown = (event)=>{
+    if (!event.isPrimary || event.button !== 0 || shelf.items.length < 2) return;
+    shelf.gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,
+      start:Math.round(shelf.target),dragging:false};
+  };
+  viewport.onpointermove = (event)=>{
+    const gesture = shelf.gesture;
+    if (gesture?.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if (!gesture.dragging) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { shelf.gesture = null; return; }
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy)) return;
+      gesture.dragging = true;
+      viewport.setPointerCapture(event.pointerId);
+    }
+    const span = viewport.getBoundingClientRect().width*.24;
+    shelf.target = gesture.start-dx/span;
+    moveShelf();
+  };
+  const endDrag = (event)=>{
+    const gesture = shelf.gesture;
+    if (gesture?.id !== event.pointerId) return;
+    shelf.gesture = null;
+    if (!gesture.dragging) return;
+    shelf.blockClicksUntil = performance.now()+180;
+    const offset = gesture.start-shelf.target;
+    shelf.target = event.type === "pointercancel" ? gesture.start :
+      gesture.start-(Math.abs(offset) > .23 ? Math.sign(offset)*Math.max(1,Math.round(Math.abs(offset))) : 0);
+    moveShelf();
+  };
+  viewport.onpointerup = endDrag;
+  viewport.onpointercancel = endDrag;
+  viewport.onlostpointercapture = endDrag;
+  viewport.onpointerleave = (event)=>{
+    if (!shelf.gesture?.dragging) endDrag(event);
+  };
+}
+function animateSheet(closing) {
+  const detail = byId("detail");
+  const face = shelf?.cards[shelf.active]?.querySelector(".card-front");
+  const finish = () => {
+    detail.classList.remove("is-opening");
+    if (!closing) return;
+    display("result",false);
+    focusCard();
+  };
+  if (sheetAnimation) sheetAnimation.cancel();
+  sheetAnimation = null;
+  if (!face || reducedMotion.matches || !detail.animate) { finish(); return; }
+  const sheetRect = detail.getBoundingClientRect();
+  const cardRect = face.getBoundingClientRect();
+  const scale = detail.offsetWidth/sheetRect.width;
+  const inset = [cardRect.top-sheetRect.top,sheetRect.right-cardRect.right,
+    sheetRect.bottom-cardRect.bottom,cardRect.left-sheetRect.left].map(pixels=>Math.max(0,pixels*scale)+"px").join(" ");
+  const collapsed = {clipPath:"inset("+inset+" round 12px)"};
+  const expanded = {clipPath:"inset(0 round 0)"};
+  detail.classList.toggle("is-opening",!closing);
+  const animation = detail.animate(closing ? [expanded,collapsed] : [collapsed,expanded],
+    {duration:closing ? 300 : 460,easing:"cubic-bezier(.69,0,.22,1)"});
+  sheetAnimation = animation;
+  animation.onfinish = () => {
+    if (sheetAnimation !== animation) return;
+    sheetAnimation = null;
+    finish();
+  };
 }
 function openDetail() {
+  const detail = byId("detail");
+  const fromResult = detail.hidden;
+  if (fromResult && shelf) {
+    settleShelf();
+    focusCard(false);
+  }
   const item = current;
   if (!item) return;
-  const detail = byId("detail");
   const origin = byId("origin").selectedOptions[0]?.textContent || "当前位置";
   const {parts,total} = estimated(item);
   const route = item.place ? '<div class="map" aria-label="路线示意"><div class="route"><span>'+escape(origin)+'</span><i></i><span>'+escape(item.place)+'</span></div></div><p class="page-note">示意路线 · 去程 '+parts[0]+' 分钟 · 返程 '+parts[2]+' 分钟</p>' : "";
   const itinerary = item.days ? "<ol>" + item.days.map((day) => "<li>"+escape(day)+"</li>").join("") + "</ol>" : "";
   const shared = sharedEntries().find((entry)=>entry.activity===item.id);
   recordPhoto = "";
-  detail.innerHTML = '<button class="plain back" data-action="back-result">‹ 返回结果签</button><p class="kicker">'+groups[item.group].label+' · 预计 '+minutesLabel(total)+'</p><h2 tabindex="-1">'+escape(item.title)+'</h2><p class="muted">'+escape(item.copy)+'</p>'+route+itinerary+'<p class="muted">'+escape(item.tip)+'</p>'+(shared ? '<p class="page-note">社区实测 '+recordDurationLabel(shared)+' · '+escape(shared.note)+'</p>' : '')+'<button class="primary wide" data-action="record" style="margin-top:14px">完成活动，记一下</button>';
+  detail.innerHTML = '<button class="plain back" data-action="back-result">‹ 返回结果签</button><div class="sheet-art" aria-hidden="true" data-symbol="'+groups[item.group].icon+'" style="--card-ink:'+cardColor(shelf?.active ?? 0)+'"></div><p class="kicker">'+groups[item.group].label+' · 预计 '+minutesLabel(total)+'</p><h2 tabindex="-1">'+escape(item.title)+'</h2><p class="muted">'+escape(item.copy)+'</p>'+route+itinerary+'<p class="muted">'+escape(item.tip)+'</p>'+(shared ? '<p class="page-note">社区实测 '+recordDurationLabel(shared)+' · '+escape(shared.note)+'</p>' : '')+'<button class="primary wide" data-action="record" style="margin-top:14px">完成活动，记一下</button>';
   display("detail");
+  detail.scrollTop = 0;
+  if (fromResult) animateSheet(false);
 }
 function openRecord() {
   if (!current) return;
   const item = current;
   const detail = byId("detail");
   detail.innerHTML = '<button class="plain back" data-action="detail">‹ 返回活动</button><p class="kicker">完成活动</p><h2 tabindex="-1">记下这次出发</h2><p class="muted">'+escape(item.title)+'</p><form class="record-form" id="record-form"><div class="record-duration"><label for="record-duration">实际用时</label><div class="duration-fields"><input id="record-duration" name="duration" type="number" inputmode="decimal" step="any" required><select id="duration-unit" name="unit" aria-label="用时单位"></select></div></div><label>一句话记录<textarea name="note" maxlength="160" rows="2" placeholder="你想记住什么？"></textarea></label><label>添加照片（可选）<input name="photo" id="photo" type="file" accept="image/*"></label><p id="photo-status" class="status" role="status"></p><label class="checkbox"><input type="checkbox" name="share"> 同时分享到本机社区演示</label><button class="primary" type="submit">保存记录</button><p id="record-status" class="status" role="status"></p></form>';
+  if (sheetAnimation) sheetAnimation.cancel();
+  sheetAnimation = null;
+  detail.classList.remove("is-opening");
   display("detail");
+  detail.scrollTop = 0;
   byId("photo").addEventListener("change",onPhoto);
   const amount = byId("record-duration");
   const unit = byId("duration-unit");
@@ -442,6 +802,7 @@ function saveRecord(event) {
   try { localStorage.setItem(memoryKey,JSON.stringify(next)); }
   catch { byId("record-status").textContent = "浏览器无法保存这条记录。可以移除照片后再试。"; return; }
   records = next;
+  disposeShelf();
   current = null;
   seen.clear();
   display("setup",false);
@@ -498,12 +859,15 @@ function renderFeeds() {
 function changePage(page) {
   if (entryReturn) closeEntry();
   currentPage = page;
+  byId("screen").dataset.page = page;
+  byId("screen-scroll").inert = page === "draw" && !byId("detail").hidden;
   ["draw","community","records"].forEach((name)=> { byId(name+"-page").hidden=name!==currentPage; });
   all("nav [data-page]").forEach((button)=>{
     if(button.dataset.page===currentPage) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });
   renderFeeds();
+  if (page === "draw" && shelf && shelf.viewport.clientWidth) paintShelf();
   byId("screen-scroll").scrollTo(0,0);
   if (page !== "draw") byId(page+"-page").querySelector("h1").focus({preventScroll:true});
 }
@@ -545,7 +909,7 @@ document.addEventListener("click",(event)=>{
     case "short": pickGroup("short"); draw(); break;
     case "redraw": draw(); break;
     case "detail": openDetail(); break;
-    case "back-result": display("result"); break;
+    case "back-result": animateSheet(true); break;
     case "record": openRecord(); break;
   }
 });
@@ -555,6 +919,11 @@ document.addEventListener("click",(event)=>{
   byId("geo").disabled=false;
   byId("geo-status").textContent="";
 }));
+byId("detail").addEventListener("keydown",(event)=>{
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  animateSheet(true);
+});
 byId("draw").addEventListener("click",draw);
 byId("geo").addEventListener("click",geo);
 function fitPreview() {
@@ -562,6 +931,7 @@ function fitPreview() {
   const screen = byId("screen");
   const scale = Math.min(1,stage.clientWidth / screen.offsetWidth,stage.clientHeight / screen.offsetHeight);
   screen.style.setProperty("--preview-scale",scale);
+  if (shelf && shelf.viewport.clientWidth) paintShelf();
 }
 new ResizeObserver(fitPreview).observe(byId("preview-stage"));
 fitPreview();
